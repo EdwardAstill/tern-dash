@@ -99,12 +99,20 @@ local function view(state)
     }
 
     local event = state.plan.week[day][state.selected]
-    local dock
+    local layer
     if event then
-        local summary = table.concat({ state.dates[day], event.time, event.title, event.category }, " · ")
-        dock = ui.col({ ui.text(summary), ui.text(event.notes) })
+        layer = ui.col({
+            ui.node("overlay", {
+                key = "details", head = event.title, size = "sm", modal = true,
+                ["end"] = "layer.details.close", actions = { outside = "close" },
+            }, {
+                ui.button("Close", { key = "close", variant = "quiet", actions = { click = "close" } }),
+                ui.text(table.concat({ state.dates[day], event.time, event.category }, " · ")),
+                ui.text(event.notes),
+            }),
+        })
     end
-    return { main = ui.col({ el("main", { class = "td-root" }, body) }), dock = dock }
+    return { main = ui.col({ el("main", { class = "td-root" }, body) }), layer = layer }
 end
 
 tern.block.define("week", {
@@ -124,9 +132,9 @@ tern.block.define("week", {
         if ev.ev ~= "action" then return end
         if ev.act == "pick" then
             local d, i = string.match(ev.value, "^(%d):(%d+)$")
-            local day, index = tonumber(d), tonumber(i)
-            local close = state.day == day and state.selected == index
-            state.day, state.selected = day, if close then nil else index
+            state.day, state.selected = tonumber(d), tonumber(i)
+        elseif ev.act == "close" then
+            state.selected = nil
         elseif ev.act == "date" then
             state.day, state.selected = tonumber(ev.value), nil
         end
