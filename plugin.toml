@@ -1,0 +1,14 @@
+schema = 1
+id = "tern-dash"
+name = "Weekly planner"
+description = "A weekly calendar from ~/.config/tern-dash/dash.toml. Requires Bun. Press R to reload."
+version = "1.0.0"
+icon = "calendar"
+host = "host.luau"
+window = "window.luau"
+styles = ["week.css"]
+
+[[blocks]]
+id = "week"
+title = "Weekly planner"
+palette = false
